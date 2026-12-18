@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>检测研究 · 六篇论文阅读手册</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f0;color:#202f30;font:16px/1.75 "Microsoft YaHei",sans-serif}main,header{max-width:1100px;margin:auto;padding:22px 5%}header,.row,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #d9dfd8}header b{margin-right:auto}a,button,label{color:#17665c;cursor:pointer;font:inherit;text-decoration:none}button,.btn,label{display:inline-block;background:white;border:1px solid #d7ded9;border-radius:9px;padding:7px 14px;font-size:14px}button:hover,a:hover,label:hover{color:#087660;border-color:#238c79;text-decoration:underline}.primary{background:#185b50;color:white;border-color:#185b50}.primary:hover{background:#12453e;color:white}.hero{background:#163e3b;color:white;border-radius:21px;padding:34px 40px;position:relative;overflow:hidden}.hero p{color:#d3e3db}.hero a{background:#d8edaf;color:#163e3b;border:none}.hero svg{position:absolute;right:2%;width:32%;height:90%;top:5%}.hero div{position:relative;max-width:69%}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(26px,4vw,39px);line-height:1.35}h2{font-size:21px;margin-top:27px}h3{font-size:18px}small,.meta{font-size:13px;color:#596e69}.tag{font:bold 12px/2 monospace;letter-spacing:1px;color:#237766;display:block;margin-bottom:8px}.hero .tag{color:#cbe7a3}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card,article,details,.note{background:#fff;border:1px solid #dce2db;padding:22px;border-radius:15px}.card{display:flex;flex-direction:column;color:inherit;transition:transform .2s}.card:hover{transform:translateY(-3px);text-decoration:none}.card h3{font-size:23px;line-height:1.3}.card p{font-size:15px;flex:1}.card .row{justify-content:space-between}.card .tag{color:var(--accent)}.fill{flex:1}.done{color:#17665c;font-weight:bold}progress{accent-color:#217b69;height:10px;width:125px}details,footer,.note{margin-top:20px}summary{cursor:pointer;font-weight:bold}details p{margin-top:12px}.list{display:block;padding:12px 0;border-top:1px solid #e2e7e0}article{max-width:830px;margin:16px auto;padding:clamp(17px,4vw,44px)}article p{line-height:1.95}article h2{font-size:19px}.box{background:#edf4e8;padding:18px;border-radius:12px;margin-top:24px}.box h2{margin-top:0}li{margin:7px 0}ol{padding-left:24px}textarea{width:100%;resize:vertical;font:inherit;color:inherit;background:white;border:1px solid #c3d1c6;border-radius:10px;padding:13px;min-height:130px}footer{font-size:13px;color:#596e69;padding-bottom:32px}.memo{white-space:pre-wrap;overflow-wrap:anywhere}.badge{border-radius:6px;background:#e6f0eb;padding:3px 9px;font-size:13px}#alert{color:#a22}nav{display:flex;gap:14px;flex-wrap:wrap}header a{font-size:14px}a:focus-visible,button:focus-visible{outline:3px solid #efb646}@media(max-width:770px){.grid{grid-template-columns:1fr}.hero svg{display:none}.hero div{max-width:none}.hero{padding:24px}header,main{padding:16px 4%}header b{width:100%}.card{padding:16px}.card p{margin-bottom:7px}}
+</style>
+<header><b><a href="#home" style="font-size:18px">◩　检测研究　/　V2</a></b><nav><a href="#home">本轮六篇</a><a href="#more">按需选读</a><a href="#notes">我的记录</a></nav></header>
+<main><div id="alert" role="status"></div><div id="view"></div>
+<footer><span class="fill">记录保存在当前浏览器。移动网页或清理数据前请导出。</span><button onclick="backup()">导出备份</button><label>导入备份<input hidden id="file" type="file" accept=".json"></label></footer></main>
+<script>
+const papers=[
+['FGD','CVPR 2022','检测器该把多少注意力分给背景？','Focal and Global Knowledge Distillation for Detectors','https://openaccess.thecvf.com/content/CVPR2022/html/Yang_Focal_and_Global_Knowledge_Distillation_for_Detectors_CVPR_2022_paper.html','yzd-v/FGD',
+'一张图里只有一辆小车，背景却占了大半。让学生在每个位置都模仿教师，背景就可能主导训练。FGD 分开处理框内外的特征，结合空间与通道注意力分配权重，同时让学生学习不同位置之间的关系。',
+'看方法总图，再找前景、背景和全局关系的消融表。能解释保留背景的理由就够了。',
+'在 mmdet 中找蒸馏损失，观察真值框如何变成特征图上的区域权重。旧版 MMDetection 环境可以先跳过。',
+'如果标注框画得偏大，哪些背景会被当成前景？|想一个有助于判断类别的背景，再想一个可能误导模型的背景。|如果只能看消融表的两行，你会选哪两行来判断背景有没有用？'],
+['MGD','ECCV 2022','遮掉一部分特征，学生还能学到什么？','Masked Generative Distillation','https://arxiv.org/abs/2205.01529','yzd-v/MGD',
+'MGD 随机遮住学生特征图的一部分，再用小型生成模块重建教师特征。学生要从剩下的信息推断缺失的内容。这里遮挡的是网络内部的特征，原图仍然完整。',
+'看流程图，沿着学生分支找到遮挡、重建和损失。看一眼遮挡比例实验，能描述变化趋势就可以停。',
+'从 det 目录进入检测实现。想动手时只试遮挡与重建模块，分类和分割代码可以略过。',
+'如果把小目标对应的位置全遮掉，模型还可能从哪里得到线索？|FGD 和 MGD 都改变了学生的学习方式，两者改的是同一步吗？|怎样判断收益来自遮挡，还是来自额外的生成模块？'],
+['DINOv2','TMLR 2024 · 预印本 2023','没有检测头的教师，能教 YOLO 什么？','DINOv2: Learning Robust Visual Features without Supervision','https://arxiv.org/abs/2304.07193','facebookresearch/dinov2',
+'自监督训练让 DINOv2 学到可用于多种任务的视觉特征。整图向量概括整张图，空间特征保留每个图像块的位置。后者可以作为 YOLO 中间层的学习目标。这是迁移设想，原论文没有替你验证它在具体数据集上的效果。',
+'看特征可视化和分割、深度估计等需要空间信息的实验。能区分 CLS 和 Patch Token 即可。大规模预训练流程先跳过。',
+'可选尝试 ViT-S/14 的 forward_features，查看 x_norm_patchtokens。先确认输出形状，无需训练教师。',
+'如果两张图片里都是同一辆车，但车的位置不同，哪种特征更有助于定位？|一枚划痕比一个图像块还小，教师会给学生提供怎样的信息？|看到相似度热图很漂亮，你还需要什么证据才会说检测有提升？'],
+['G-NAS','AAAI 2024','只见过晴天，怎样判断模型能否泛化？','G-NAS: Generalizable Neural Architecture Search for Single Domain Generalization Object Detection','https://arxiv.org/abs/2402.04672','wufan-cse/G-NAS',
+'单源域泛化只用一种来源的数据训练，直接在未见环境测试。论文用架构搜索研究泛化。你可以先借鉴它的实验划分，比较晴天训练的检测器在雾天、雨夜等场景中的表现。',
+'看数据集设置和分场景结果表。能说清训练时允许看哪些数据，测试时是否更新参数，就达到了本轮目标。',
+'看 README 的数据划分和 configs。用自己的 YOLO 做分场景测试也有价值，无需运行架构搜索。',
+'平均 AP 提升了，雨夜 AP 却下降了，你会怎样描述这个结果？|如果反复根据雨夜测试成绩选择模型，雨夜还是完全未见的环境吗？|你的数据中，哪些环境变化可以单独划成测试组？'],
+['Adaptive Teacher','CVPR 2022','没有目标域标注，谁来给学生纠错？','Cross-Domain Adaptive Teacher for Object Detection','https://arxiv.org/abs/2111.13216','facebookresearch/adaptive_teacher',
+'训练时同时有带标注的源域图像和无标注的目标域图像。教师为目标域提供伪标签，学生学习后通过指数滑动平均更新教师。作者也用域对抗学习缩小分布差异。教师的错误可能随训练反复传播。',
+'沿着框架图跟踪一张无标注图片。弄清伪标签从哪里来、教师如何更新，再和 G-NAS 比较数据使用条件。',
+'从 train_net.py 和 adapteacher 目录看训练流程。可以先找教师更新与伪标签筛选的位置。',
+'如果教师总把雾中的路牌识别成人，学生会如何影响下一轮教师？|提高置信度阈值会漏掉哪些目标？|这里的教师与冻结的 DINOv2 有哪一点关键区别？'],
+['FALCON-SFOD','CVPR 2026','换了环境，基础模型能帮检测器重新聚焦吗？','Foundation Model Priors Enhance Object Focus in Feature Space for Source-Free Object Detection','https://openaccess.thecvf.com/content/CVPR2026/html/VCR_Foundation_Model_Priors_Enhance_Object_Focus_in_Feature_Space_for_CVPR_2026_paper.html','Sairam13001/FALCON-SFOD',
+'适应阶段拿不到源域原始数据，只有已训练的模型和无标注目标域数据。背景杂物可能引起错误的高响应。SPAR 用 OV-SAM 生成的类别无关掩码引导空间特征，IRPL 则处理前景背景失衡和伪标签噪声。',
+'先看动机图，再看分别加入 SPAR 和 IRPL 的消融结果。能解释它与 FGD 的前景信息来自哪里，就可以结束本轮。这里属于无源域适应，不能直接当作在线 TTA 的结果。',
+'优先读配置和方法。README 使用 Python 3.6、PyTorch 1.9 和 CUDA 10.2，在 A30 或 4060 上照搬环境有兼容性风险。',
+'如果 OV-SAM 和检测器都漏掉同一个小目标，训练里还有什么信号能帮它？|如何区分掩码引导和伪标签改进各自的贡献？|六篇里你最想验证哪一个现象？写下最省事的一组对照即可。'],
+['AM-RADIO','CVPR 2024','多个教师各有所长，学生怎么兼顾？','AM-RADIO: Agglomerative Vision Foundation Model — Reduce All Domains Into One','https://arxiv.org/abs/2312.06709','NVlabs/RADIO','把多个视觉基础模型的能力迁移给一个学生。不同教师提供语义、空间结构等不同信息。','看多教师结构图，了解如何分别匹配不同教师的输出。','仓库包含多个版本，先找 AM-RADIO 的模型接口和示例。','两个教师意见冲突，你会先检查什么？|怎样判断第二个教师确实有额外价值？'],
+['D-FINE','ICLR 2025','定位结果能否成为模型自己的教师？','D-FINE: Redefine Regression Task of DETRs as Fine-grained Distribution Refinement','https://arxiv.org/abs/2410.13842','Peterande/D-FINE','DETR 逐层细化边界框的定位分布，并用较好的定位信息监督其他阶段。','只看定位自蒸馏的信号来源和消融。','提供中文说明、configs 和 train.py。','如果分类是对的但框偏了，类别蒸馏能解决什么？|换成 YOLO 后，哪些层能提供类似监督？'],
+['CoTTA','CVPR 2022','连续适应时，怎样避免越学越错？','Continual Test-Time Domain Adaptation','https://arxiv.org/abs/2203.13591','qinenergy/cotta','持续适应时，预测错误会积累，原有能力也可能丢失。方法使用权重平均、增强预测和随机参数恢复。','了解误差积累与遗忘的区别。','可看 CIFAR 和 ImageNet 示例，迁移到检测还需改造。','晴天转雨天再回晴天，哪一段能看出遗忘？|何时停止更新可能更稳妥？'],
+['SHIFT','CVPR 2022','环境变化的顺序会影响结论吗？','SHIFT: A Synthetic Driving Dataset for Continuous Multi-Task Domain Adaptation','https://www.vis.xyz/shift/','SysCV/shift-detection-tta','驾驶场景的连续变化可以用来观察适应速度、错误累积和恢复能力。','先看数据如何排序、何时评估和重置。','检测实验仓库提供 shift_tta、配置和脚本。','同一批图按天气排序和打乱，哪个更接近你的应用？|除了平均 AP，你还想看哪一段结果？'],
+['AMROD','ESWA · 补充实现','如何发现在线更新正在损害检测器？','Continual Test-Time Adaptation for Object Detection with Adaptive Monitoring and Randomized Restoration','https://scholar.google.com/scholar?q=%22Continual+Test-Time+Adaptation+for+Object+Detection+with+Adaptive+Monitoring+and+Randomized+Restoration%22','ShileiCao/AMROD','在连续测试时适应中监控状态并随机恢复参数，试图控制错误累积。','先想清没有标注时如何判断模型是否退化。','仓库有 Detectron2 实现与 test.py。出版信息待核对，提供题名检索。','置信度升高一定代表更准确吗？|恢复参数可能丢掉什么刚学到的知识？']
+]
+const $=x=>document.querySelector(x),key='det-reading-v2',v=$('#view'),num=i=>String(i+1).padStart(2,'0'),group=i=>[0,1,2,6,7].includes(i)?'知识迁移':i===5?'两条主线交汇':'跨域与可靠性'
+let state={}
+function validate(s){if(!s||typeof s!='object'||Array.isArray(s)||Object.keys(s).some(k=>!papers[k]||!/^\d+$/.test(k)||typeof s[k]?.note!='string'||typeof s[k].done!='boolean'))throw Error();return s}
+try{state=validate(JSON.parse(localStorage.getItem(key)||'{}'))}catch{$('#alert').textContent='无法读取本地记录，请检查备份。'}
+function save(){try{localStorage.setItem(key,JSON.stringify(state));$('#alert').textContent='';return true}catch{$('#alert').textContent='浏览器未能保存，请导出备份。';return false}}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='检测论文笔记-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('#file').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let s=validate(JSON.parse(await f.text()));if(confirm('用备份替换当前阅读进度与笔记？')){state=s;save();render()}}catch{alert('无法识别，请选择本手册导出的 JSON 文件。')}e.target.value=''}
+function card(p,i){return `<a class="card" href="#p${i}" style="--accent:${i<3?'#20715f':i==5?'#884990':'#995523'}"><div class="row"><span class="tag">${num(i)}　${group(i)}</span><small class="done">${state[i]?.done?'✓ 已读':''}</small></div><h3>${p[0]}</h3><p>${p[2]}</p><div class="row"><small>${p[1]}</small><b>↗</b></div></a>`}
+function render(){
+let h=location.hash.slice(1),i=Number(h.slice(1)),n=papers.slice(0,6).filter((_,j)=>state[j]?.done).length,next=papers.slice(0,6).findIndex((_,j)=>!state[j]?.done)
+if(h==='notes'){
+v.innerHTML='<h1>我的记录</h1><p>随手记下的理解和疑问都在这里。'+n+' / 6 篇主读已标记读过。</p>'
+papers.forEach((p,j)=>{if(state[j]?.note.trim()){let el=document.createElement('div');el.className='note';el.innerHTML='<a href="#p'+j+'">'+p[0]+'　编辑 ↗</a><div class="memo"></div>';el.lastChild.textContent=state[j].note;v.append(el)}})
+if(!v.querySelector('.note'))v.innerHTML+='<p class="note">还没有笔记。读完一篇，留一句自己的理解，或把想问的问题先记下来。</p>'
+v.innerHTML+='<h2>回看六篇</h2><div class="grid">'+papers.slice(0,6).map(card).join('')+'</div>'
+}else if(h==='more'){
+v.innerHTML='<h1>按需选读</h1><p>想了解多教师或自蒸馏，看前两篇。对测试时自适应感兴趣，再看后三篇。选读不计入本轮进度。</p><div class="grid">'+papers.slice(6).map((p,j)=>card(p,j+6)).join('')+'</div>'
+}else if(/^p\d+$/.test(h)&&papers[i]){
+let [name,year,title,full,url,repo,idea,goal,code,questions]=papers[i],r=state[i]??={note:'',done:false}
+v.innerHTML=`<article><a href="#${i<6?'home':'more'}">← 返回${i<6?'六篇':'选读'}</a><br><br><span class="tag">${num(i)}　/　${group(i)}　 ·　${year}</span><h1>${name}</h1><p class="meta">${full}</p><div class="row"><a class="btn primary" target="_blank" rel="noopener" href="${url}">${i===10?'检索论文':i===9?'项目与论文':'打开论文'} ↗</a><a class="btn" target="_blank" rel="noopener" href="https://github.com/${repo}">GitHub 源码 ↗</a></div><h2>${title}</h2><p>${idea}</p><h2>读到这里就够了</h2><p>${goal}</p><p class="meta">代码选看　${code}</p><div class="box"><h2>想一想</h2>挑一个感兴趣的问题就好，也可以跳过。<ol>${questions.split('|').map(x=>'<li>'+x+'</li>').join('')}</ol><textarea aria-label="个人笔记" placeholder="我现在的理解是……&#10;还有一点没想明白……"></textarea><div class="row"><small id="saved" class="fill">笔记自动保存在本机</small><button id="done"></button></div></div><br><div class="row">${i&&i!==6?'<a href="#p'+(i-1)+'">← 上一篇</a>':''}<span class="fill"></span>${i===5||i===10?'<a href="#notes">回看我的记录 →</a>':'<a href="#p'+(i+1)+'">下一篇 · '+papers[i+1][0]+' →</a>'}</div></article>`
+let t=$('textarea'),b=$('#done');t.value=r.note;t.oninput=()=>{r.note=t.value;$('#saved').textContent=save()?'已保存':'请导出备份'}
+function mark(){b.textContent=r.done?'✓ 已读 · 撤销':'标记为已读';b.className=r.done?'':'primary'}mark();b.onclick=()=>{r.done=!r.done;save();mark()}
+}else{
+v.innerHTML=`<section class="hero"><svg viewBox="0 0 250 200" aria-hidden="true"><g stroke="#95b7a6" fill="none"><path d="M32 42H124Q164 42 184 100Q164 158 124 158H32" stroke-dasharray="4 5"/><path d="M184 100h45"/>${[[32,42],[91,42],[150,49],[50,158],[125,158],[184,100]].map(([x,y],j)=>'<circle cx="'+x+'" cy="'+y+'" r="17" fill="'+(j==5?'#d8edaf':'#24524a')+'"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" stroke="none" font-family="monospace" font-size="12" fill="'+(j==5?'#163e3b':'white')+'">'+num(j)+'</text>').join('')}</g></svg><div><span class="tag">OBJECT DETECTION　 /　 READING 01</span><h1>六篇论文，两条研究线</h1><p>轻量检测器该向教师学什么？换到陌生环境，这些知识还可靠吗？</p><a class="btn" href="${next<0?'#notes':'#p'+next}">${next<0?'回看我的记录':(n?'继续阅读':'开始阅读')+' · '+papers[next][0]} →</a></div></section><div class="row"><h2 class="fill" style="margin:21px 0">本轮阅读</h2><progress value="${n}" max="6" aria-label="阅读进度"></progress><b>${n} / 6</b></div><div class="grid">${papers.slice(0,6).map(card).join('')}</div><details><summary>怎样读才算有收获？</summary><p>先读摘要、动机图和一张关键实验表。能用自己的话说清作者发现了什么问题、用了什么办法，就可以往下走。遇到陌生术语，记下来以后再问。</p><p>读完六篇，试着比较 FGD 和 FALCON-SFOD 的前景信息来源，再写一句自己最想验证的问题。本轮到这里即可。</p></details><p class="meta" style="margin-top:16px">正文可离线阅读。论文与 GitHub 链接需要联网，仓库未实跑验证。思考题用于探索，不代表已确认的创新点。</p>`
+}scrollTo(0,0)}
+onhashchange=render;render()
+</script></html>
